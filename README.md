@@ -35,6 +35,58 @@ Documentação interativa: http://127.0.0.1:8000/docs.
 A API entrega dados financeiros reais ao navegador local; eles não são logs.
 Não há autenticação de usuários nem configuração para exposição pública.
 
+## Dashboard
+
+Com a API em execução na porta 8000, abra outro terminal na raiz:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Acesse http://127.0.0.1:5173. O dashboard apresenta contas e crédito separados,
+movimentações com filtros e paginação, faturas e estado das conexões. É possível
+ocultar valores. “Recarregar dados” consulta o banco local; uma nova importação
+do Pluggy continua sendo feita pelo comando de sincronização do backend.
+
+O Vite encaminha `/api` ao backend local; o navegador não recebe credenciais
+Pluggy. Não há persistência dos dados financeiros em localStorage, fontes
+remotas ou serviços de análise. `npm.cmd run build` verifica TypeScript e gera
+o build. O frontend foi preparado para desenvolvimento local; o build isolado
+precisa de um servidor que encaminhe `/api` para o backend.
+
+O cartão de fatura usa `current_statement` de GET /payables. Mostra o saldo
+restante da última fatura fechada de cada cartão e prioriza o primeiro vencimento
+entre elas. Diferenças inferiores a um centavo e faturas com pagamento marcado
+como integral pela fonte ficam fora do cartão de resumo.
+Sem saldo nas últimas faturas, mostra uma estimativa com os lançamentos pendentes sem vínculo
+com fatura até a data atual, incluindo parcelas posteriores à primeira que já
+vieram com data de lançamento no mês atual. Quando não há registros, o cartão
+fica indisponível.
+
+O total geral de GET /payables soma por moeda o restante das faturas
+(total menos pagamentos registrados, limitado a zero) e compras PENDING sem
+fatura, descontando os créditos dessas compras por conta/moeda. Não soma o saldo
+do cartão nem transações já vinculadas a faturas. É uma estimativa dos registros
+disponíveis. Compras internacionais usam o valor na moeda da conta informado
+pelo banco (`amountInAccountCurrency`); se ele não estiver disponível, conservam
+a moeda original, sem conversão por cotação inventada. Atrasos, refinanciamentos
+e saldos carregados entre faturas exigem
+conciliação para confirmar a dívida efetiva. **Boletos pendentes ainda não estão
+integrados nem incluídos neste total**, pois o Pluggy não oferece consulta DDA.
+Essa limitação fica documentada aqui, sem aviso adicional na interface.
+
+Testes de navegador, com respostas fictícias e sem consultar suas contas:
+
+```powershell
+npx.cmd playwright install chromium
+npm.cmd test
+```
+
+No Windows, também é possível usar o Edge instalado, sem baixar Chromium:
+`$env:PLAYWRIGHT_CHANNEL = 'msedge'` antes de `npm.cmd test`.
+
 | Endpoint | Uso |
 |---|---|
 | GET /health | Disponibilidade do banco |
