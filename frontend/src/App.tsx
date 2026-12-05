@@ -382,10 +382,11 @@ function PayablesCard({
   const data = useResource(`payables-${revision}-${retry}`, (signal) =>
     request<Payables>("/payables", signal),
   );
+  const statement = data.data?.current_statement;
   return (
     <div className="summary-card payables-card">
       <div className="summary-label">
-        <span>A pagar</span>
+        <span>{statement?.status === "open" ? "Fatura em aberto" : "Fatura a pagar"}</span>
         <FileText size={20} />
       </div>
       <div className="summary-values" aria-live="polite">
@@ -393,8 +394,8 @@ function PayablesCard({
           <span className="unavailable">Carregando…</span>
         ) : data.error ? (
           <span className="unavailable">Indisponível</span>
-        ) : data.data?.totals.length ? (
-          data.data.totals.map((item) => (
+        ) : statement ? (
+          statement.totals.map((item) => (
             <div key={item.currency}>
               <Amount
                 value={item.amount}
@@ -404,7 +405,7 @@ function PayablesCard({
             </div>
           ))
         ) : (
-          <span className="unavailable">Não informado</span>
+          <span className="unavailable">Não disponível</span>
         )}
       </div>
       <div className="summary-foot">
@@ -417,9 +418,10 @@ function PayablesCard({
           </button>
         ) : (
           <>
-            <span title="Faturas menos pagamentos registrados, mais compras pendentes sem fatura. Valores sujeitos à atualização e à conciliação da instituição.">
-              Estimativa
-            </span>
+            {statement?.due_date && (
+              <span>Vencimento em {dateLabel(statement.due_date)}</span>
+            )}
+            {statement?.status === "open" && <span>Valor estimado</span>}
             <button className="text-button" onClick={onStatements}>
               Ver faturas
             </button>

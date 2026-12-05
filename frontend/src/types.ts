@@ -11,6 +11,11 @@ export interface Payables {
   pending_purchase_count: number;
   boletos_available: boolean;
   estimated: boolean;
+  current_statement: {
+    status: "closed" | "open";
+    due_date: string | null;
+    totals: Payables["totals"];
+  } | null;
 }
 export interface Account {
   id: string;

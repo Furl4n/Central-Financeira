@@ -25,12 +25,19 @@ class CurrencyAmount(BaseModel):
     amount: Decimal
 
 
+class CurrentStatementRead(BaseModel):
+    status: Literal["closed", "open"]
+    due_date: date | None
+    totals: list[CurrencyAmount]
+
+
 class PayablesRead(BaseModel):
     totals: list[CurrencyAmount]
     statement_count: int
     pending_purchase_count: int
     boletos_available: bool
     estimated: bool
+    current_statement: CurrentStatementRead | None
 
 
 class AccountRead(ReadModel):

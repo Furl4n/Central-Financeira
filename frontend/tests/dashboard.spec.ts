@@ -36,7 +36,7 @@ const transactions = Array.from({ length: 25 }, (_, index) => ({
 
 async function mockAPI(
   page: Page,
-  options: { error?: boolean; empty?: boolean; stale?: boolean } = {},
+  options: { error?: boolean; empty?: boolean; stale?: boolean; openStatement?: boolean } = {},
 ) {
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
@@ -53,6 +53,9 @@ async function mockAPI(
           pending_purchase_count: 0,
           boletos_available: false,
           estimated: true,
+          current_statement: options.openStatement
+            ? { status: "open", due_date: null, totals: [{ currency: "BRL", amount: "100" }] }
+            : { status: "closed", due_date: "2026-12-01", totals: [{ currency: "BRL", amount: "200" }] },
         },
       });
     const paginate = (items: unknown[]) => {
@@ -254,14 +257,25 @@ test("layout preenchido cabe na tela e não envia dados para serviços externos"
   expect(external).toEqual([]);
 });
 
-test("cartão A pagar substitui conexões e abre as faturas sem aviso de boletos", async ({ page }) => {
+test("cartão mostra só a fatura a pagar e abre a tela de faturas", async ({ page }) => {
   await mockAPI(page);
   await page.goto('/');
   const summary = page.getByRole('region', { name: 'Resumo financeiro' });
-  await expect(summary.getByText('A pagar', { exact: true })).toBeVisible();
-  await expect(summary.getByText('R$ 640,30')).toBeVisible();
+  await expect(summary.getByText('Fatura a pagar', { exact: true })).toBeVisible();
+  await expect(summary.getByText('R$ 200,00')).toBeVisible();
+  await expect(summary.getByText('R$ 640,30')).toHaveCount(0);
+  await expect(summary.getByText(/Vencimento em/)).toBeVisible();
   await expect(summary.getByText('Conexões bancárias')).toHaveCount(0);
   await expect(summary.getByText(/boletos/i)).toHaveCount(0);
   await summary.getByRole('button', { name: 'Ver faturas' }).click();
   await expect(page.getByRole('heading', { name: 'Faturas do cartão' })).toBeVisible();
+});
+
+test("mostra estimativa da fatura em aberto como alternativa", async ({ page }) => {
+  await mockAPI(page, { openStatement: true });
+  await page.goto("/");
+  const summary = page.getByRole("region", { name: "Resumo financeiro" });
+  await expect(summary.getByText("Fatura em aberto")).toBeVisible();
+  await expect(summary.getByText("R$ 100,00")).toBeVisible();
+  await expect(summary.getByText("Valor estimado")).toBeVisible();
 });

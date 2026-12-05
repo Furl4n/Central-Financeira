@@ -56,7 +56,16 @@ remotas ou serviços de análise. `npm.cmd run build` verifica TypeScript e gera
 o build. O frontend foi preparado para desenvolvimento local; o build isolado
 precisa de um servidor que encaminhe `/api` para o backend.
 
-O cartão “A pagar” usa GET /payables: soma por moeda o restante das faturas
+O cartão de fatura usa `current_statement` de GET /payables. Mostra o saldo
+restante da última fatura fechada de cada cartão e prioriza o primeiro vencimento
+entre elas. Diferenças inferiores a um centavo e faturas com pagamento marcado
+como integral pela fonte ficam fora do cartão de resumo.
+Sem saldo nas últimas faturas, mostra uma estimativa com os lançamentos pendentes sem vínculo
+com fatura até a data atual, incluindo parcelas posteriores à primeira que já
+vieram com data de lançamento no mês atual. Quando não há registros, o cartão
+fica indisponível.
+
+O total geral de GET /payables soma por moeda o restante das faturas
 (total menos pagamentos registrados, limitado a zero) e compras PENDING sem
 fatura, descontando os créditos dessas compras por conta/moeda. Não soma o saldo
 do cartão nem transações já vinculadas a faturas. É uma estimativa dos registros
