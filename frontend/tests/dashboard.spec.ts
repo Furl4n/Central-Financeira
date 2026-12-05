@@ -213,7 +213,7 @@ test("mostra falha sem inventar valores e permite tentar novamente", async ({
   await page.unroute("**/api/**");
   await mockAPI(page);
   await page.getByRole("button", { name: "Tentar novamente" }).click();
-  await expect(page.getByText("Suas contas", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Últimas movimentações" })).toBeVisible();
 });
 
 test("tela vazia e navegação sem rolagem horizontal da página", async ({
@@ -241,7 +241,7 @@ test("layout preenchido cabe na tela e não envia dados para serviços externos"
   });
   await mockAPI(page);
   await page.goto("/");
-  await expect(page.getByText("Suas contas", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Últimas movimentações" })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

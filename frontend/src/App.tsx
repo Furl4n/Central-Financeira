@@ -188,14 +188,28 @@ export default function App() {
                       : "Saiba de onde vêm seus dados e quando foram atualizados."}
               </p>
             </div>
-            <button
-              className="button secondary refresh"
-              disabled={data.loading}
-              onClick={refresh}
-            >
-              <RefreshCw size={16} className={data.loading ? "spin" : ""} />
-              Recarregar dados
-            </button>
+            <div className="page-actions">
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setHidden((value) => !value)}
+              >
+                {hidden ? (
+                  <EyeOff size={16} aria-hidden="true" />
+                ) : (
+                  <Eye size={16} aria-hidden="true" />
+                )}
+                {hidden ? "Mostrar valores" : "Ocultar valores"}
+              </button>
+              <button
+                className="button secondary"
+                disabled={data.loading}
+                onClick={refresh}
+              >
+                <RefreshCw size={16} className={data.loading ? "spin" : ""} />
+                Recarregar dados
+              </button>
+            </div>
           </div>
           {data.loading ? (
             <Loading />
@@ -228,70 +242,12 @@ export default function App() {
               ) : (
                 <>
                   {view === "overview" && (
-                    <>
-                      <Overview
-                        accounts={accounts}
-                        hidden={hidden}
-                        onToggleVisibility={() => setHidden((value) => !value)}
-                        revision={revision}
-                        onStatements={() => setView("statements")}
-                      />
-                      <div className="content-grid">
-                        <section className="panel accounts-panel">
-                          <div className="section-heading">
-                            <div>
-                              <h2>Suas contas</h2>
-                            </div>
-                            <span className="count-badge">
-                              {accounts.length}
-                            </span>
-                          </div>
-                          <div className="account-list">
-                            {accounts.map((account) => (
-                              <AccountCard
-                                key={account.id}
-                                account={account}
-                                hidden={hidden}
-                              />
-                            ))}
-                          </div>
-                        </section>
-                        <section className="panel source-panel">
-                          <span className="source-symbol">
-                            <Link2 size={22} />
-                          </span>
-                          <div>
-                            <h2>Uma visão conectada</h2>
-                            <p>
-                              Seus dados chegam pelo Pluggy, sem precisar
-                              cadastrar cada movimentação.
-                            </p>
-                          </div>
-                          <div className="source-detail">
-                            <span>Atualização na fonte</span>
-                            <strong>
-                              {connections.length > 1
-                                ? "Consulte cada conexão"
-                                : connections.length
-                                  ? timestamp(
-                                      connections[0].last_provider_update_at,
-                                    )
-                                  : "Não disponível"}
-                            </strong>
-                          </div>
-                          <p className="fine-print">
-                            Recarregar esta tela não força uma atualização no
-                            banco.
-                          </p>
-                          <button
-                            className="text-button"
-                            onClick={() => setView("connections")}
-                          >
-                            Detalhes da conexão
-                          </button>
-                        </section>
-                      </div>
-                    </>
+                    <Overview
+                      accounts={accounts}
+                      hidden={hidden}
+                      revision={revision}
+                      onStatements={() => setView("statements")}
+                    />
                   )}
                   {(view === "overview" || view === "transactions") && (
                     <Transactions
@@ -327,13 +283,11 @@ function Overview({
   hidden,
   revision,
   onStatements,
-  onToggleVisibility,
 }: {
   accounts: Account[];
   hidden: boolean;
   revision: number;
   onStatements: () => void;
-  onToggleVisibility: () => void;
 }) {
   const banks = accounts.filter((account) => account.type === "BANK");
   const cards = accounts.filter((account) => account.type === "CREDIT");
@@ -354,30 +308,20 @@ function Overview({
           <span>Saldo nas contas</span>
           <Wallet size={20} />
         </div>
-        <div className="balance-line">
-          <div className="summary-values">
-            {balances.length ? (
-              balances.map((item) => (
-                <div key={item.currency}>
-                  <Amount
-                    value={item.amount}
-                    currency={item.currency}
-                    hidden={hidden}
-                  />
-                </div>
-              ))
-            ) : (
-              <span className="unavailable">Não informado</span>
-            )}
-          </div>
-          <button
-            className="icon-button balance-visibility"
-            aria-label={hidden ? "Mostrar valores" : "Ocultar valores"}
-            aria-pressed={hidden}
-            onClick={onToggleVisibility}
-          >
-            {hidden ? <EyeOff size={19} /> : <Eye size={19} />}
-          </button>
+        <div className="summary-values">
+          {balances.length ? (
+            balances.map((item) => (
+              <div key={item.currency}>
+                <Amount
+                  value={item.amount}
+                  currency={item.currency}
+                  hidden={hidden}
+                />
+              </div>
+            ))
+          ) : (
+            <span className="unavailable">Não informado</span>
+          )}
         </div>
         <div className="summary-foot">
           <Landmark size={14} />
@@ -483,41 +427,6 @@ function PayablesCard({
         )}
       </div>
     </div>
-  );
-}
-
-function AccountCard({
-  account,
-  hidden,
-}: {
-  account: Account;
-  hidden: boolean;
-}) {
-  const bank = account.type === "BANK";
-  return (
-    <article className="account-row">
-      <span className={`institution-icon ${bank ? "bank" : "card"}`}>
-        {bank ? <Landmark size={23} /> : <CreditCard size={23} />}
-      </span>
-      <div className="account-name">
-        <h3>{account.name}</h3>
-        <span>
-          {bank ? "Conta bancária" : "Cartão de crédito"}
-          <span className="separator">·</span>
-          {account.currency}
-        </span>
-      </div>
-      <div className="account-balance">
-        <strong>
-          <Amount
-            value={account.balance}
-            currency={account.currency}
-            hidden={hidden}
-          />
-        </strong>
-        <small>{bank ? "Saldo disponível" : "Saldo informado do cartão"}</small>
-      </div>
-    </article>
   );
 }
 

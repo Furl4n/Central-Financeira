@@ -204,6 +204,11 @@ main {
   gap: 24px;
   margin-bottom: 30px;
 }
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 h1 {
   font-size: 2.1rem;
   font-weight: 600;
@@ -341,12 +346,6 @@ h1 {
   background: #f0f4f1;
   color: #65806c;
 }
-.content-grid {
-  display: grid;
-  grid-template-columns: 1.65fr 1fr;
-  gap: 22px;
-  margin-bottom: 24px;
-}
 .panel {
   border: 1px solid #e1e7e3;
   border-radius: 11px;
@@ -371,23 +370,6 @@ h2 {
   color: #7a887e;
   margin: 7px 0 0;
 }
-.count-badge {
-  color: #7b8c80;
-  font-size: 0.8rem;
-  border: 1px solid #dfe6df;
-  padding: 3px 8px;
-  border-radius: 5px;
-}
-.account-list {
-  padding: 0 25px 5px;
-}
-.account-row {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 18px 0;
-  border-top: 1px solid #eef1ef;
-}
 .institution-icon {
   display: inline-flex;
   align-items: center;
@@ -401,85 +383,6 @@ h2 {
 .institution-icon.bank {
   color: #55836a;
   background: #f1f6f2;
-}
-.institution-icon.card {
-  color: #7952a3;
-  background: #f6f2fa;
-  border-color: #e9e0f0;
-}
-.account-name {
-  min-width: 0;
-}
-.account-name h3 {
-  font-size: 0.875rem;
-  font-weight: 550;
-  margin: 0 0 6px;
-  overflow-wrap: anywhere;
-}
-.account-name > span {
-  font-size: 0.75rem;
-  color: #7d8c80;
-}
-.separator {
-  margin: 0 6px;
-}
-.account-balance {
-  margin-left: auto;
-  text-align: right;
-}
-.account-balance strong {
-  font-size: 0.94rem;
-  font-weight: 600;
-}
-.account-balance small {
-  display: block;
-  color: #839086;
-  font-size: 0.72rem;
-  margin-top: 6px;
-}
-.source-panel {
-  padding: 24px;
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 15px 10px;
-  background: #f0f4f2;
-  border-color: #dce6df;
-}
-.source-symbol {
-  color: #65816e;
-}
-.source-panel h2 {
-  margin-top: 2px;
-}
-.source-panel p {
-  color: #718376;
-  font-size: 0.85rem;
-  line-height: 1.65;
-  margin: 7px 0 0;
-}
-.source-detail {
-  grid-column: 1 / -1;
-  border-top: 1px solid #dce5df;
-  padding-top: 14px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 0.75rem;
-  color: #6c8172;
-}
-.source-detail strong {
-  font-weight: 550;
-  color: #3c5a47;
-  text-align: right;
-}
-.source-panel .fine-print {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.75rem;
-}
-.source-panel > .text-button {
-  grid-column: 1 / -1;
-  justify-self: start;
 }
 .text-button {
   border: 0;
@@ -914,9 +817,6 @@ dd {
   .summary-card {
     padding: 26px;
   }
-  .content-grid {
-    margin-bottom: 28px;
-  }
 }
 @media (max-width: 1200px) {
   .sidebar {
@@ -938,29 +838,6 @@ dd {
   }
   .summary-values {
     font-size: 1.7rem;
-  }
-  .content-grid {
-    grid-template-columns: 1.5fr 1fr;
-    gap: 16px;
-  }
-  .account-row {
-    flex-wrap: wrap;
-  }
-  .account-balance {
-    padding-left: 58px;
-    margin-left: 0;
-    width: 100%;
-    text-align: left;
-  }
-  .account-balance small {
-    display: inline;
-    margin-left: 10px;
-  }
-  .source-detail {
-    flex-direction: column;
-  }
-  .source-detail strong {
-    text-align: left;
   }
   .statement-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1002,33 +879,6 @@ dd {
   .summary-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-  .source-panel {
-    grid-template-columns: 35px 1fr;
-    gap: 8px 10px;
-  }
-  .source-panel .source-detail {
-    flex-direction: row;
-    margin-top: 7px;
-  }
-  .source-panel > .text-button {
-    justify-self: end;
-  }
-  .account-row {
-    flex-wrap: nowrap;
-  }
-  .account-balance {
-    padding-left: 0;
-    width: auto;
-    text-align: right;
-    margin-left: auto;
-  }
-  .account-balance small {
-    display: block;
-    margin-left: 0;
-  }
   .page-heading {
     gap: 15px;
   }
@@ -1038,7 +888,7 @@ dd {
   h1 {
     font-size: 1.9rem;
   }
-  .refresh {
+  .page-actions .button {
     font-size: 0.8rem;
     padding: 10px;
   }
@@ -1110,9 +960,8 @@ dd {
   h1 {
     font-size: 1.9rem;
   }
-  .refresh {
+  .page-actions .button {
     padding: 9px 12px;
-    align-self: flex-start;
   }
   .summary-grid {
     grid-template-columns: 1fr;
@@ -1129,9 +978,6 @@ dd {
   .summary-card:not(.featured) .summary-values {
     font-size: 1.8rem;
   }
-  .content-grid {
-    margin-bottom: 18px;
-  }
   .section-heading {
     padding: 20px 18px 17px;
     align-items: flex-start;
@@ -1139,36 +985,6 @@ dd {
   .section-heading p {
     font-size: 0.78rem;
     line-height: 1.5;
-  }
-  .account-list {
-    padding: 0 18px 5px;
-  }
-  .account-row {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .account-balance {
-    padding-left: 55px;
-    width: 100%;
-    text-align: left;
-    margin-left: 0;
-  }
-  .account-balance small {
-    display: inline;
-    margin-left: 8px;
-    font-size: 0.65rem;
-  }
-  .account-name h3 {
-    font-size: 0.85rem;
-  }
-  .source-panel {
-    padding: 20px 18px;
-  }
-  .source-detail {
-    font-size: 0.7rem;
-  }
-  .source-panel > .text-button {
-    justify-self: start;
   }
   .filters {
     padding: 0 18px 20px;
@@ -1313,22 +1129,6 @@ th {
   }
 }
 
-.balance-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.balance-visibility {
-  color: #deebe2;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
-}
-.balance-visibility:hover:not(:disabled) {
-  background: #ffffff15;
-  border-color: #ffffff30;
-}
 
 .payables-card .summary-foot {
   justify-content: space-between;
